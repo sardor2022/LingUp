@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <style>
+    .box { fill: #f8fafc; stroke: #1f2933; stroke-width: 2; rx: 8; }
+    .web { fill: #dbeafe; stroke: #2563eb; stroke-width: 2; rx: 8; }
+    .data { fill: #fef3c7; stroke: #b45309; stroke-width: 2; rx: 8; }
+    .obs { fill: #e9d8fd; stroke: #6d28d9; stroke-width: 2; rx: 8; }
+    .pipeline { fill: #d1fae5; stroke: #047857; stroke-width: 2; rx: 8; }
+    .client { fill: #fce7f3; stroke: #be185d; stroke-width: 2; rx: 8; }
+    .label { font-size: 14px; fill: #1f2933; font-weight: bold; }
+    .sub { font-size: 11px; fill: #475569; }
+    .arrow { stroke: #1f2933; stroke-width: 1.8; fill: none; marker-end: url(#arr); }
+    .arrow-blue { stroke: #2563eb; stroke-width: 1.8; fill: none; marker-end: url(#arr-blue); stroke-dasharray: 5,3; }
+    .arrow-red { stroke: #b91c1c; stroke-width: 1.8; fill: none; marker-end: url(#arr-red); stroke-dasharray: 3,3; }
+    .layer-text { font-size: 12px; fill: #64748b; font-style: italic; }
+    .title { font-size: 22px; font-weight: bold; fill: #1f2933; }
+    .legend-text { font-size: 11px; fill: #1f2933; }
+  </style>
+
+  <text x="700" y="35" text-anchor="middle" class="title">LingUp — System Architecture</text>
+  <text x="700" y="55" text-anchor="middle" class="sub">Single API gateway, two load-balanced Django replicas, polyglot persistence, async pipeline, full observability</text>
+
+  <!-- ============ Layer: Clients ============ -->
+  <text x="50" y="100" class="layer-text">CLIENTS</text>
+  <rect class="client" x="50" y="110" width="180" height="60"/>
+  <text x="140" y="135" text-anchor="middle" class="label">Web SPA</text>
+  <text x="140" y="155" text-anchor="middle" class="sub">React (AI-generated UI)</text>
+
+  <rect class="client" x="260" y="110" width="180" height="60"/>
+  <text x="350" y="135" text-anchor="middle" class="label">Mobile / Telegram</text>
+  <text x="350" y="155" text-anchor="middle" class="sub">REST + WebSocket</text>
+
+  <!-- ============ Layer: Edge ============ -->
+  <text x="50" y="220" class="layer-text">EDGE / GATEWAY</text>
+  <rect class="box" x="540" y="100" width="320" height="90"/>
+  <text x="700" y="130" text-anchor="middle" class="label">Nginx 1.27 — API Gateway (R8)</text>
+  <text x="700" y="150" text-anchor="middle" class="sub">TLS termination · gzip · WebSocket upgrade</text>
+  <text x="700" y="168" text-anchor="middle" class="sub">least-conn load balancing · burst rate limit</text>
+
+  <!-- arrows from clients to gateway -->
+  <line class="arrow" x1="140" y1="170" x2="555" y2="135"/>
+  <line class="arrow" x1="350" y1="170" x2="555" y2="145"/>
+
+  <!-- ============ Layer: Application ============ -->
+  <text x="50" y="240" class="layer-text">APPLICATION (R4 · R7 · R11)</text>
+  <rect class="web" x="450" y="230" width="200" height="130"/>
+  <text x="550" y="258" text-anchor="middle" class="label">web1 (Django + DRF)</text>
+  <text x="550" y="278" text-anchor="middle" class="sub">REST · WebSockets · Token-bucket</text>
+  <text x="550" y="295" text-anchor="middle" class="sub">+ Bloom-filter blocklist (R11)</text>
+  <text x="550" y="318" text-anchor="middle" class="sub">uvicorn · ASGI · 2 workers</text>
+  <text x="550" y="338" text-anchor="middle" class="sub">/metrics · /healthz · /readyz</text>
+
+  <rect class="web" x="750" y="230" width="200" height="130"/>
+  <text x="850" y="258" text-anchor="middle" class="label">web2 (Django + DRF)</text>
+  <text x="850" y="278" text-anchor="middle" class="sub">identical replica</text>
+  <text x="850" y="295" text-anchor="middle" class="sub">SKIP_MIGRATIONS=1</text>
+  <text x="850" y="318" text-anchor="middle" class="sub">uvicorn · ASGI · 2 workers</text>
+  <text x="850" y="338" text-anchor="middle" class="sub">/metrics · /healthz · /readyz</text>
+
+  <!-- gateway → replicas -->
+  <line class="arrow" x1="650" y1="190" x2="550" y2="230"/>
+  <line class="arrow" x1="750" y1="190" x2="850" y2="230"/>
+
+  <!-- ============ Layer: Data (R3 · R5) ============ -->
+  <text x="50" y="410" class="layer-text">DATA — POLYGLOT PERSISTENCE (R3 · R5 · R6)</text>
+  <rect class="data" x="120" y="420" width="180" height="100"/>
+  <text x="210" y="450" text-anchor="middle" class="label">PostgreSQL 16</text>
+  <text x="210" y="470" text-anchor="middle" class="sub">relational — R3</text>
+  <text x="210" y="488" text-anchor="middle" class="sub">named volume · WAL</text>
+  <text x="210" y="506" text-anchor="middle" class="sub">connection pool 60s</text>
+
+  <rect class="data" x="350" y="420" width="180" height="100"/>
+  <text x="440" y="450" text-anchor="middle" class="label">Redis 7</text>
+  <text x="440" y="470" text-anchor="middle" class="sub">cache · pub/sub · broker — R5</text>
+  <text x="440" y="488" text-anchor="middle" class="sub">channels layer · Celery broker</text>
+  <text x="440" y="506" text-anchor="middle" class="sub">LRU 256 MB</text>
+
+  <rect class="data" x="580" y="420" width="180" height="100"/>
+  <text x="670" y="450" text-anchor="middle" class="label">MinIO</text>
+  <text x="670" y="470" text-anchor="middle" class="sub">S3-compatible object store — R5</text>
+  <text x="670" y="488" text-anchor="middle" class="sub">profile pics · receipts</text>
+  <text x="670" y="506" text-anchor="middle" class="sub">named volume</text>
+
+  <!-- web replicas → data stores -->
+  <line class="arrow" x1="510" y1="360" x2="260" y2="420"/>
+  <line class="arrow" x1="560" y1="360" x2="430" y2="420"/>
+  <line class="arrow" x1="600" y1="360" x2="640" y2="420"/>
+  <line class="arrow" x1="800" y1="360" x2="260" y2="420"/>
+  <line class="arrow" x1="820" y1="360" x2="440" y2="420"/>
+  <line class="arrow" x1="850" y1="360" x2="690" y2="420"/>
+
+  <!-- ============ Layer: Pipeline (R10) ============ -->
+  <text x="900" y="410" class="layer-text">BATCH / STREAM (R10)</text>
+  <rect class="pipeline" x="850" y="420" width="200" height="100"/>
+  <text x="950" y="450" text-anchor="middle" class="label">Celery worker</text>
+  <text x="950" y="470" text-anchor="middle" class="sub">async tasks · concurrency=2</text>
+  <text x="950" y="488" text-anchor="middle" class="sub">e-mail · settlement</text>
+  <text x="950" y="506" text-anchor="middle" class="sub">rating recompute</text>
+
+  <rect class="pipeline" x="1080" y="420" width="200" height="100"/>
+  <text x="1180" y="450" text-anchor="middle" class="label">Celery Beat</text>
+  <text x="1180" y="470" text-anchor="middle" class="sub">cron scheduler</text>
+  <text x="1180" y="488" text-anchor="middle" class="sub">daily settle · hourly sweep</text>
+  <text x="1180" y="506" text-anchor="middle" class="sub">30-min rating recompute</text>
+
+  <line class="arrow-red" x1="1180" y1="520" x2="950" y2="520"/>
+  <line class="arrow-red" x1="950" y1="520" x2="450" y2="470"/>
+
+  <!-- ============ Layer: Observability (R12) ============ -->
+  <text x="50" y="600" class="layer-text">OBSERVABILITY (R12)</text>
+  <rect class="obs" x="80" y="610" width="200" height="90"/>
+  <text x="180" y="640" text-anchor="middle" class="label">Prometheus</text>
+  <text x="180" y="660" text-anchor="middle" class="sub">scrapes /metrics</text>
+  <text x="180" y="678" text-anchor="middle" class="sub">15s interval · 7 d retention</text>
+
+  <rect class="obs" x="310" y="610" width="200" height="90"/>
+  <text x="410" y="640" text-anchor="middle" class="label">Loki</text>
+  <text x="410" y="660" text-anchor="middle" class="sub">structured JSON logs</text>
+  <text x="410" y="678" text-anchor="middle" class="sub">replica + service labels</text>
+
+  <rect class="obs" x="540" y="610" width="200" height="90"/>
+  <text x="640" y="640" text-anchor="middle" class="label">Tempo</text>
+  <text x="640" y="660" text-anchor="middle" class="sub">OTLP-gRPC trace store</text>
+  <text x="640" y="678" text-anchor="middle" class="sub">OpenTelemetry SDK</text>
+
+  <rect class="obs" x="770" y="610" width="280" height="90"/>
+  <text x="910" y="640" text-anchor="middle" class="label">Grafana 11</text>
+  <text x="910" y="660" text-anchor="middle" class="sub">unified dashboards · provisioned</text>
+  <text x="910" y="678" text-anchor="middle" class="sub">trace ↔ log correlation</text>
+
+  <!-- web replicas → observability (telemetry export) -->
+  <line class="arrow-blue" x1="500" y1="360" x2="180" y2="610"/>
+  <line class="arrow-blue" x1="560" y1="360" x2="410" y2="610"/>
+  <line class="arrow-blue" x1="600" y1="360" x2="640" y2="610"/>
+
+  <line class="arrow" x1="180" y1="700" x2="910" y2="650"/>
+  <line class="arrow" x1="410" y1="700" x2="910" y2="660"/>
+  <line class="arrow" x1="640" y1="700" x2="910" y2="670"/>
+
+  <!-- ============ Layer: From-scratch (R11) ============ -->
+  <text x="1100" y="600" class="layer-text">FROM-SCRATCH (R11)</text>
+  <rect class="box" x="1080" y="610" width="280" height="90" fill="#fef9c3" stroke="#a16207"/>
+  <text x="1220" y="640" text-anchor="middle" class="label">Token bucket + Bloom filter</text>
+  <text x="1220" y="660" text-anchor="middle" class="sub">src/fromscratch/</text>
+  <text x="1220" y="678" text-anchor="middle" class="sub">integrated into request middleware</text>
+
+  <line class="arrow" x1="1220" y1="610" x2="850" y2="360"/>
+
+  <!-- ============ Internet / users ============ -->
+  <rect class="client" x="600" y="780" width="200" height="60"/>
+  <text x="700" y="805" text-anchor="middle" class="label">Browser users</text>
+  <text x="700" y="825" text-anchor="middle" class="sub">view Grafana anonymously</text>
+  <line class="arrow" x1="700" y1="780" x2="910" y2="700"/>
+
+  <!-- ============ Legend ============ -->
+  <g transform="translate(1050, 70)">
+    <rect x="0" y="0" width="320" height="22" fill="#fff" stroke="#cbd5e1"/>
+    <text x="6" y="14" class="legend-text">— solid arrow: HTTP / SQL / TCP traffic</text>
+    <rect x="0" y="25" width="320" height="22" fill="#fff" stroke="#cbd5e1"/>
+    <line x1="6" y1="36" x2="40" y2="36" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/>
+    <text x="45" y="40" class="legend-text">telemetry: metrics / logs / traces (OTLP)</text>
+    <rect x="0" y="50" width="320" height="22" fill="#fff" stroke="#cbd5e1"/>
+    <line x1="6" y1="61" x2="40" y2="61" stroke="#b91c1c" stroke-width="2" stroke-dasharray="3,3"/>
+    <text x="45" y="65" class="legend-text">scheduled Celery beat trigger</text>
+  </g>
+</svg>

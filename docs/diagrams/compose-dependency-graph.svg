@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+  <style>
+    .core { fill: #fee2e2; stroke: #b91c1c; stroke-width: 2; rx: 8; }
+    .app  { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; rx: 8; }
+    .data { fill: #fef3c7; stroke: #b45309; stroke-width: 2; rx: 8; }
+    .obs  { fill: #e9d8fd; stroke: #6d28d9; stroke-width: 2; rx: 8; }
+    .init { fill: #fde68a; stroke: #92400e; stroke-width: 2; stroke-dasharray: 5,3; rx: 8; }
+    .lab { font-size: 14px; fill: #1f2933; font-weight: bold; }
+    .sub { font-size: 11px; fill: #475569; }
+    .arr { stroke: #1f2933; stroke-width: 1.5; fill: none; marker-end: url(#arr); }
+    .hc  { stroke: #047857; stroke-width: 1.5; fill: none; marker-end: url(#arr); stroke-dasharray: 6,3; }
+    .title { font-size: 22px; font-weight: bold; fill: #1f2933; }
+    .legend { font-size: 11px; fill: #1f2933; }
+  </style>
+
+  <text x="600" y="35" text-anchor="middle" class="title">docker-compose.yml — service dependency graph</text>
+  <text x="600" y="55" text-anchor="middle" class="sub">solid arrow = depends_on · dashed green = condition: service_healthy</text>
+
+  <!-- Tier 1: stateful data stores (bottom) -->
+  <rect class="data" x="100" y="660" width="140" height="60"/>
+  <text x="170" y="685" text-anchor="middle" class="lab">postgres</text>
+  <text x="170" y="703" text-anchor="middle" class="sub">healthcheck: pg_isready</text>
+
+  <rect class="data" x="320" y="660" width="140" height="60"/>
+  <text x="390" y="685" text-anchor="middle" class="lab">redis</text>
+  <text x="390" y="703" text-anchor="middle" class="sub">healthcheck: PING</text>
+
+  <rect class="data" x="540" y="660" width="140" height="60"/>
+  <text x="610" y="685" text-anchor="middle" class="lab">minio</text>
+  <text x="610" y="703" text-anchor="middle" class="sub">healthcheck: /minio/health/live</text>
+
+  <rect class="init" x="760" y="660" width="140" height="60"/>
+  <text x="830" y="685" text-anchor="middle" class="lab">minio-init</text>
+  <text x="830" y="703" text-anchor="middle" class="sub">one-shot bucket setup</text>
+  <line class="hc" x1="830" y1="660" x2="680" y2="700"/>
+
+  <!-- Tier 2: web1 -->
+  <rect class="app" x="200" y="450" width="160" height="80"/>
+  <text x="280" y="478" text-anchor="middle" class="lab">web1 (Django)</text>
+  <text x="280" y="498" text-anchor="middle" class="sub">migrations + seed</text>
+  <text x="280" y="515" text-anchor="middle" class="sub">healthcheck: /healthz</text>
+
+  <line class="hc" x1="240" y1="530" x2="170" y2="660"/>
+  <line class="hc" x1="290" y1="530" x2="390" y2="660"/>
+  <line class="hc" x1="330" y1="530" x2="600" y2="660"/>
+
+  <!-- Tier 2: web2 -->
+  <rect class="app" x="430" y="450" width="160" height="80"/>
+  <text x="510" y="478" text-anchor="middle" class="lab">web2 (Django)</text>
+  <text x="510" y="498" text-anchor="middle" class="sub">SKIP_MIGRATIONS</text>
+  <text x="510" y="515" text-anchor="middle" class="sub">healthcheck: /healthz</text>
+
+  <line class="hc" x1="450" y1="530" x2="170" y2="660"/>
+  <line class="hc" x1="500" y1="530" x2="390" y2="660"/>
+  <line class="hc" x1="540" y1="530" x2="600" y2="660"/>
+  <line class="hc" x1="450" y1="450" x2="360" y2="450"/>
+
+  <!-- Tier 2: celery worker -->
+  <rect class="app" x="660" y="450" width="160" height="80"/>
+  <text x="740" y="478" text-anchor="middle" class="lab">celery worker</text>
+  <text x="740" y="498" text-anchor="middle" class="sub">--concurrency=2</text>
+  <text x="740" y="515" text-anchor="middle" class="sub">healthcheck: inspect ping</text>
+
+  <line class="hc" x1="700" y1="530" x2="170" y2="660"/>
+  <line class="hc" x1="740" y1="530" x2="390" y2="660"/>
+
+  <!-- Tier 2: celery beat -->
+  <rect class="app" x="890" y="450" width="160" height="80"/>
+  <text x="970" y="478" text-anchor="middle" class="lab">celery-beat</text>
+  <text x="970" y="498" text-anchor="middle" class="sub">cron-like scheduler</text>
+  <text x="970" y="515" text-anchor="middle" class="sub">healthcheck: pgrep beat</text>
+
+  <line class="hc" x1="930" y1="530" x2="170" y2="660"/>
+  <line class="hc" x1="970" y1="530" x2="390" y2="660"/>
+
+  <!-- Tier 3: gateway -->
+  <rect class="core" x="400" y="270" width="200" height="80"/>
+  <text x="500" y="298" text-anchor="middle" class="lab">gateway (Nginx)</text>
+  <text x="500" y="318" text-anchor="middle" class="sub">port 80 → public Internet</text>
+  <text x="500" y="335" text-anchor="middle" class="sub">healthcheck: /healthz</text>
+
+  <line class="hc" x1="460" y1="350" x2="280" y2="450"/>
+  <line class="hc" x1="540" y1="350" x2="510" y2="450"/>
+
+  <!-- Tier 3: observability -->
+  <rect class="obs" x="80" y="270" width="140" height="60"/>
+  <text x="150" y="295" text-anchor="middle" class="lab">prometheus</text>
+  <text x="150" y="312" text-anchor="middle" class="sub">scrapes web1, web2</text>
+
+  <rect class="obs" x="240" y="270" width="140" height="60"/>
+  <text x="310" y="295" text-anchor="middle" class="lab">loki</text>
+  <text x="310" y="312" text-anchor="middle" class="sub">JSON log ingest</text>
+
+  <rect class="obs" x="640" y="270" width="140" height="60"/>
+  <text x="710" y="295" text-anchor="middle" class="lab">tempo</text>
+  <text x="710" y="312" text-anchor="middle" class="sub">OTLP-gRPC :4317</text>
+
+  <!-- Tier 4: grafana -->
+  <rect class="obs" x="900" y="270" width="200" height="80"/>
+  <text x="1000" y="298" text-anchor="middle" class="lab">grafana</text>
+  <text x="1000" y="318" text-anchor="middle" class="sub">depends on prom/loki/tempo</text>
+  <text x="1000" y="335" text-anchor="middle" class="sub">port 3000 → host:3000</text>
+
+  <line class="arr" x1="900" y1="300" x2="220" y2="300"/>
+  <line class="arr" x1="900" y1="310" x2="380" y2="310"/>
+  <line class="arr" x1="900" y1="320" x2="780" y2="320"/>
+
+  <!-- public entry -->
+  <rect class="core" x="450" y="110" width="200" height="60"/>
+  <text x="550" y="135" text-anchor="middle" class="lab">Internet (port 80)</text>
+  <text x="550" y="155" text-anchor="middle" class="sub">single public port</text>
+  <line class="arr" x1="550" y1="170" x2="500" y2="270"/>
+
+  <!-- legend -->
+  <g transform="translate(80, 100)">
+    <rect class="core" x="0" y="0" width="100" height="22"/>
+    <text x="50" y="15" text-anchor="middle" class="legend">edge / core</text>
+    <rect class="app" x="110" y="0" width="100" height="22"/>
+    <text x="160" y="15" text-anchor="middle" class="legend">application</text>
+    <rect class="data" x="220" y="0" width="100" height="22"/>
+    <text x="270" y="15" text-anchor="middle" class="legend">stateful</text>
+    <rect class="obs" x="330" y="0" width="100" height="22"/>
+    <text x="380" y="15" text-anchor="middle" class="legend">observability</text>
+    <rect class="init" x="440" y="0" width="100" height="22"/>
+    <text x="490" y="15" text-anchor="middle" class="legend">one-shot</text>
+  </g>
+</svg>

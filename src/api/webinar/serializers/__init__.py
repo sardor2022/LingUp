@@ -1,0 +1,1 @@
+from .webinar import WebinarSerializer

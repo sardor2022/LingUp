@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 480" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+  <style>
+    .pool { fill: none; stroke: #1f2933; stroke-width: 2; }
+    .lane-bg { fill: #f8fafc; stroke: #1f2933; stroke-width: 1; }
+    .start { fill: #fff; stroke: #047857; stroke-width: 3; }
+    .end   { fill: #fff; stroke: #b91c1c; stroke-width: 4; }
+    .task  { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; rx: 8; }
+    .stask { fill: #fef3c7; stroke: #b45309; stroke-width: 2; rx: 8; }
+    .gw    { fill: #fef9c3; stroke: #a16207; stroke-width: 2; }
+    .label { font-size: 12px; fill: #1f2933; text-anchor: middle; }
+    .small { font-size: 10px; fill: #475569; text-anchor: middle; }
+    .lane-title { font-size: 13px; font-weight: bold; fill: #1f2933; }
+    .title { font-size: 20px; font-weight: bold; fill: #1f2933; }
+    .arr   { stroke: #1f2933; stroke-width: 1.8; fill: none; marker-end: url(#ar); }
+    .arr-d { stroke: #1f2933; stroke-width: 1.8; fill: none; marker-end: url(#ar); stroke-dasharray: 5,3; }
+  </style>
+
+  <text x="700" y="30" text-anchor="middle" class="title">BPMN — E-mail Confirmation Workflow (R10)</text>
+  <text x="700" y="50" text-anchor="middle" class="small">Async fire-and-forget on user registration · file: src/apps/users/task.py</text>
+
+  <rect class="pool" x="40" y="80" width="1320" height="360"/>
+
+  <!-- User lane -->
+  <rect class="lane-bg" x="40" y="100" width="1320" height="80"/>
+  <text x="80" y="140" class="lane-title" transform="rotate(-90 80 140)">User</text>
+  <circle class="start" cx="160" cy="140" r="22"/>
+  <text x="160" y="145" class="label">📝</text>
+  <text x="160" y="180" class="small">submit register form</text>
+
+  <rect class="task" x="220" y="115" width="180" height="50"/>
+  <text x="310" y="140" class="label">POST /api/auth/register</text>
+  <text x="310" y="155" class="small">email + password</text>
+
+  <line class="arr" x1="182" y1="140" x2="220" y2="140"/>
+
+  <!-- Django API lane -->
+  <rect class="lane-bg" x="40" y="180" width="1320" height="100"/>
+  <text x="80" y="230" class="lane-title" transform="rotate(-90 80 230)">Django API</text>
+
+  <rect class="task" x="440" y="200" width="160" height="50"/>
+  <text x="520" y="225" class="label">Validate &amp; create</text>
+  <text x="520" y="240" class="small">Users.objects.create</text>
+
+  <rect class="task" x="640" y="200" width="180" height="50"/>
+  <text x="730" y="225" class="label">Enqueue task</text>
+  <text x="730" y="240" class="small">send_html_email_task.delay()</text>
+
+  <rect class="task" x="860" y="200" width="180" height="50"/>
+  <text x="950" y="225" class="label">Return 201 JWT</text>
+  <text x="950" y="240" class="small">user gets immediate response</text>
+
+  <circle class="end" cx="1110" cy="225" r="22"/>
+  <text x="1110" y="230" class="label">✓</text>
+
+  <line class="arr" x1="310" y1="165" x2="440" y2="225"/>
+  <line class="arr" x1="600" y1="225" x2="640" y2="225"/>
+  <line class="arr" x1="820" y1="225" x2="860" y2="225"/>
+  <line class="arr" x1="1040" y1="225" x2="1088" y2="225"/>
+
+  <!-- Redis broker lane -->
+  <rect class="lane-bg" x="40" y="280" width="1320" height="60"/>
+  <text x="80" y="310" class="lane-title" transform="rotate(-90 80 310)">Redis broker</text>
+  <rect class="stask" x="640" y="295" width="180" height="35"/>
+  <text x="730" y="318" class="label">queue: celery</text>
+  <line class="arr-d" x1="730" y1="250" x2="730" y2="295"/>
+
+  <!-- Celery worker lane -->
+  <rect class="lane-bg" x="40" y="340" width="1320" height="80"/>
+  <text x="80" y="380" class="lane-title" transform="rotate(-90 80 340)">Celery worker</text>
+
+  <rect class="task" x="860" y="355" width="160" height="40"/>
+  <text x="940" y="380" class="label">Render template</text>
+
+  <polygon class="gw" points="1080,380 1100,360 1120,380 1100,400"/>
+  <text x="1100" y="425" class="small">SMTP ok?</text>
+
+  <rect class="task" x="1160" y="355" width="140" height="40"/>
+  <text x="1230" y="380" class="label">Deliver e-mail</text>
+  <circle class="end" cx="1340" cy="380" r="20"/>
+
+  <line class="arr-d" x1="730" y1="330" x2="940" y2="355"/>
+  <line class="arr" x1="1020" y1="380" x2="1080" y2="380"/>
+  <line class="arr" x1="1120" y1="380" x2="1160" y2="380"/>
+  <line class="arr" x1="1300" y1="380" x2="1320" y2="380"/>
+
+  <text x="1140" y="375" class="small">yes</text>
+  <text x="1100" y="445" class="small">retry × 3 then dead-letter</text>
+</svg>

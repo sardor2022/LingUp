@@ -1,0 +1,57 @@
+# ===========================================================================
+#  LingUp – pinned Python requirements
+# ===========================================================================
+# core stack
+Django==5.2.4
+djangorestframework==3.16.0
+djangorestframework_simplejwt==5.5.1
+drf-spectacular==0.28.0
+django-cors-headers==4.7.0
+django-jazzmin==3.0.1
+
+# database
+psycopg2-binary==2.9.10
+
+# async + websockets
+channels==4.3.1
+channels_redis==4.3.0
+daphne==4.2.1
+uvicorn[standard]==0.30.6
+
+# cache + broker
+redis==6.2.0
+django-redis==6.0.0
+
+# task queue (R10)
+celery==5.5.3
+
+# polyglot persistence – object storage (R5)
+django-minio-backend==3.8.0
+minio==7.2.16
+
+# observability (R12)
+django-prometheus==2.3.1
+opentelemetry-api==1.27.0
+opentelemetry-sdk==1.27.0
+opentelemetry-exporter-otlp==1.27.0
+opentelemetry-instrumentation-django==0.48b0
+opentelemetry-instrumentation-psycopg2==0.48b0
+opentelemetry-instrumentation-redis==0.48b0
+opentelemetry-instrumentation-celery==0.48b0
+
+# misc
+argon2-cffi==25.1.0
+PyJWT==2.10.1
+pycryptodome==3.23.0
+python-decouple==3.8
+requests==2.32.3
+pillow==11.3.0
+PyYAML==6.0.2
+
+# server
+gunicorn==23.0.0
+
+# dev / lint
+pre-commit==4.2.0
+autopep8==2.3.2
+autoflake==2.3.1

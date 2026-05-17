@@ -1,0 +1,27 @@
+.nav-sidebar .nav-header {
+    display: none !important;
+}
+
+/* Optional: Adds a little breathing room since headers are gone */
+.nav-sidebar {
+    padding-top: 15px;
+}
+
+.login-logo img {
+    max-height: 100px; /* Adjust this value to make it bigger/smaller */
+    width: auto;
+    max-width: 100%;
+}
+
+/* Optional: Fix for the Top-Left Dashboard Logo (if that is also too big) */
+.brand-link .brand-image {
+    max-height: 35px;
+    width: auto;
+}
+
+.brand-link .brand-image {
+    background-color: #ffffff;  /* White Background */
+    border-radius: 50%;         /* Makes it a circle */
+    padding: 3px;               /* Adds space between image and white edge */
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2); /* Optional: adds a slight shadow */
+}

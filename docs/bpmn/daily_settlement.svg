@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 500" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/>
+    </marker>
+  </defs>
+  <style>
+    .pool { fill: none; stroke: #1f2933; stroke-width: 2; }
+    .lane-bg { fill: #f8fafc; stroke: #1f2933; stroke-width: 1; }
+    .start { fill: #fff; stroke: #047857; stroke-width: 3; }
+    .end   { fill: #fff; stroke: #b91c1c; stroke-width: 4; }
+    .task  { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 2; rx: 8; }
+    .stask { fill: #fef3c7; stroke: #b45309; stroke-width: 2; rx: 8; }
+    .gw    { fill: #fef9c3; stroke: #a16207; stroke-width: 2; }
+    .label { font-size: 12px; fill: #1f2933; text-anchor: middle; }
+    .small { font-size: 10px; fill: #475569; text-anchor: middle; }
+    .lane-title { font-size: 13px; font-weight: bold; fill: #1f2933; }
+    .title { font-size: 20px; font-weight: bold; fill: #1f2933; }
+    .arr   { stroke: #1f2933; stroke-width: 1.8; fill: none; marker-end: url(#ar); }
+    .arr-d { stroke: #1f2933; stroke-width: 1.8; fill: none; marker-end: url(#ar); stroke-dasharray: 5,3; }
+  </style>
+
+  <text x="700" y="30" text-anchor="middle" class="title">BPMN — Daily Settlement Workflow (Requirement R10)</text>
+  <text x="700" y="50" text-anchor="middle" class="small">runs every 24 h via Celery Beat · file: src/apps/payment/tasks.py</text>
+
+  <!-- Pool -->
+  <rect class="pool" x="40" y="80" width="1320" height="380"/>
+  <text x="55" y="100" class="lane-title">LingUp · Finance pipeline</text>
+
+  <!-- Lane: Beat scheduler -->
+  <rect class="lane-bg" x="40" y="110" width="1320" height="90"/>
+  <text x="80" y="160" class="lane-title" transform="rotate(-90 80 160)">Beat</text>
+  <circle class="start" cx="160" cy="155" r="22"/>
+  <text x="160" y="160" class="label">⏰</text>
+  <text x="160" y="195" class="small">daily 00:00</text>
+
+  <rect class="task" x="220" y="130" width="160" height="50"/>
+  <text x="300" y="158" class="label">Trigger task</text>
+  <text x="300" y="173" class="small">settle_daily_payments</text>
+
+  <line class="arr" x1="182" y1="155" x2="220" y2="155"/>
+  <line class="arr-d" x1="380" y1="155" x2="420" y2="220"/>
+
+  <!-- Lane: Celery worker -->
+  <rect class="lane-bg" x="40" y="200" width="1320" height="170"/>
+  <text x="80" y="280" class="lane-title" transform="rotate(-90 80 280)">Celery worker</text>
+
+  <rect class="task" x="420" y="220" width="140" height="50"/>
+  <text x="490" y="248" class="label">Compute</text>
+  <text x="490" y="262" class="small">yesterday window</text>
+
+  <rect class="stask" x="600" y="220" width="160" height="50"/>
+  <text x="680" y="245" class="label">Fetch confirmations</text>
+  <text x="680" y="260" class="small">Postgres SELECT</text>
+
+  <polygon class="gw" points="800,245 825,220 850,245 825,270"/>
+  <text x="825" y="290" class="small">items found?</text>
+
+  <rect class="task" x="900" y="220" width="160" height="50"/>
+  <text x="980" y="245" class="label">Aggregate per teacher</text>
+  <text x="980" y="260" class="small">group by teacher_id</text>
+
+  <rect class="stask" x="1100" y="220" width="180" height="50"/>
+  <text x="1190" y="245" class="label">Persist settlement row</text>
+  <text x="1190" y="260" class="small">INSERT settlement</text>
+
+  <line class="arr" x1="560" y1="245" x2="600" y2="245"/>
+  <line class="arr" x1="760" y1="245" x2="800" y2="245"/>
+  <line class="arr" x1="850" y1="245" x2="900" y2="245"/>
+  <line class="arr" x1="1060" y1="245" x2="1100" y2="245"/>
+
+  <!-- Yes/No labels -->
+  <text x="875" y="240" class="small">yes</text>
+  <text x="825" y="310" class="small">no</text>
+
+  <!-- Lane: Telegram bot -->
+  <rect class="lane-bg" x="40" y="370" width="1320" height="80"/>
+  <text x="80" y="410" class="lane-title" transform="rotate(-90 80 410)">Telegram bot</text>
+
+  <rect class="task" x="1100" y="395" width="180" height="40"/>
+  <text x="1190" y="420" class="label">Send ops summary</text>
+
+  <circle class="end" cx="1310" cy="415" r="22"/>
+  <text x="1310" y="420" class="label">✓</text>
+
+  <!-- worker → telegram -->
+  <line class="arr" x1="1190" y1="270" x2="1190" y2="395"/>
+  <line class="arr" x1="1280" y1="415" x2="1288" y2="415"/>
+
+  <!-- empty-set short-circuit to end -->
+  <line class="arr" x1="825" y1="270" x2="825" y2="415"/>
+  <line class="arr" x1="825" y1="415" x2="1288" y2="415"/>
+</svg>

@@ -1,0 +1,29 @@
+================================================================
+  LingUp — Group Project Submission Links
+  Database Application and Design — Spring 2026
+================================================================
+
+Deployed application URL:
+  https://api.lingup.uz/
+  (Swagger UI is at the root; Grafana at port 3000)
+
+GitHub repository URL:
+  https://github.com/REPLACE_ME/LingUp-Project
+  Final version tagged as: v1.0.0
+
+Team roster:
+  ------------------------------------------------------------
+  | Role           | Full name           | Student ID         |
+  ------------------------------------------------------------
+  | Team Leader    | _________________   | _____________      |
+  | Backend Lead   | _________________   | _____________      |
+  | Data Engineer  | _________________   | _____________      |
+  | DevOps         | _________________   | _____________      |
+  | Frontend       | _________________   | _____________      |
+  | QA / Reports   | _________________   | _____________      |
+  ------------------------------------------------------------
+
+Submission date:
+  17 May 2026
+
+================================================================

@@ -1,0 +1,40 @@
+# =============================================================================
+#  Prometheus scrape configuration (Requirement R12)
+# =============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: lingup-prod
+    environment: production
+
+scrape_configs:
+  # ---------------------------------------------------------------------------
+  # Django web replicas – exposed via django-prometheus at /metrics
+  # ---------------------------------------------------------------------------
+  - job_name: lingup-web
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - web1:8000
+          - web2:8000
+        labels:
+          service: lingup-api
+
+  # ---------------------------------------------------------------------------
+  # Nginx gateway (uses ngx_http_stub_status; metrics endpoint mirror exposed
+  # via the /metrics proxy declared in nginx/conf.d/default.conf)
+  # ---------------------------------------------------------------------------
+  - job_name: lingup-gateway
+    metrics_path: /metrics
+    static_configs:
+      - targets: [gateway:80]
+        labels:
+          service: lingup-gateway
+
+  # ---------------------------------------------------------------------------
+  # Prometheus self-monitoring
+  # ---------------------------------------------------------------------------
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]
